@@ -81,7 +81,11 @@ export function extractiveGenerator(): Generator {
         }),
       );
       scored.sort((a, b) => b.score - a.score);
-      const best = scored.filter((s) => s.score >= 0.5).slice(0, 2);
+      const top = scored[0]?.score ?? 0;
+      // A real sentence (>= 4 words), at least half the question's terms, and close to the best match.
+      const best = scored
+        .filter((s) => s.score >= 0.5 && s.score >= top * 0.75 && s.text.split(/\s+/).length >= 4)
+        .slice(0, 2);
       if (best.length === 0) return { abstain: true, sentences: [] };
       return { abstain: false, sentences: best.map((b) => ({ text: b.text, source_ids: [b.sourceId] })) };
     },
