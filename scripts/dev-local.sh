@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-bash scripts/test-db.sh
+bash scripts/start-local-db.sh
 PGPASSWORD=postgres psql -h localhost -U postgres -tc "select 1 from pg_database where datname = 'virallens_dev'" | grep -q 1 \
   || PGPASSWORD=postgres psql -h localhost -U postgres -c "create database virallens_dev"
 

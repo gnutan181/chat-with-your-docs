@@ -26,9 +26,10 @@ const EnvSchema = z
     PROVIDERS: z.enum(['real', 'fake']).default('real'),
     GEMINI_API_KEY: z.string().min(1).optional(),
     LLAMA_CLOUD_API_KEY: z.string().min(1).optional(),
+    JINA_API_KEY: z.string().min(1).optional(),
     LLAMA_CLOUD_BASE_URL: z.string().url().default('https://api.cloud.llamaindex.ai'),
-    GEMINI_EMBEDDING_MODEL: z.string().default('gemini-embedding-001'),
-    GEMINI_CHAT_MODEL: z.string().default('gemini-2.5-flash'),
+    JINA_EMBEDDING_MODEL: z.string().default('jina-embeddings-v3'),
+    GEMINI_CHAT_MODEL: z.string().default('gemini-3.5-flash-lite'),
     EMBEDDING_DIMENSIONS: z.coerce.number().int().default(768),
 
     /** Minimum cosine similarity of the best hit before the LLM is even consulted. */
@@ -42,7 +43,7 @@ const EnvSchema = z
   })
   .superRefine((env, ctx) => {
     if (env.PROVIDERS === 'real') {
-      for (const key of ['GEMINI_API_KEY', 'LLAMA_CLOUD_API_KEY', 'SUPABASE_SERVICE_ROLE_KEY'] as const) {
+      for (const key of ['GEMINI_API_KEY', 'JINA_API_KEY', 'LLAMA_CLOUD_API_KEY', 'SUPABASE_SERVICE_ROLE_KEY'] as const) {
         if (!env[key]) {
           ctx.addIssue({ code: 'custom', path: [key], message: `${key} is required when PROVIDERS=real` });
         }

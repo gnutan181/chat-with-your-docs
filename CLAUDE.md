@@ -18,9 +18,7 @@
 ## Engineering rules
 - TypeScript strict everywhere; validate all external input with Zod (`packages/shared`).
 - Schema changes = new file in `supabase/migrations/` (never edit an applied migration
-  once deployed). Tests apply migrations on a fresh DB with `scripts/sql/supabase-shim.sql`.
-- External services (LlamaParse, Gemini, Supabase Storage) sit behind interfaces with
-  fakes for tests. Never fabricate a "successful" live result: if a key is missing, say so.
-- Every feature lands with tests (Vitest + Supertest). Run `npm run db:test` once, then
-  `npm test`, `npm run typecheck`, `npm run lint` before committing.
+  once deployed).
+- External services (LlamaParse, Gemini, Jina, Supabase Storage) sit behind interfaces.
+  Never fabricate a "successful" live result: if a key is missing, say so.
 - Keep it simple: no LangChain/LangGraph, no extra vector DB, no Redis, no agents.

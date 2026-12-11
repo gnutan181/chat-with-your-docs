@@ -1,6 +1,7 @@
 import path from 'node:path';
 import type { Config } from '../config.js';
-import { geminiEmbedder, geminiGenerator } from './gemini.js';
+import { geminiGenerator } from './gemini.js';
+import { jinaEmbedder } from './jina.js';
 import { llamaParse } from './llamaparse.js';
 import { extractiveGenerator, hashingEmbedder, localParser } from './local.js';
 import { localStorage, supabaseStorage, type LocalStorage } from './storage.js';
@@ -34,9 +35,9 @@ export function buildProviders(config: Config): AppProviders {
       apiKey: required(config.LLAMA_CLOUD_API_KEY, 'LLAMA_CLOUD_API_KEY'),
       baseUrl: config.LLAMA_CLOUD_BASE_URL,
     }),
-    embedder: geminiEmbedder({
-      apiKey: required(config.GEMINI_API_KEY, 'GEMINI_API_KEY'),
-      model: config.GEMINI_EMBEDDING_MODEL,
+    embedder: jinaEmbedder({
+      apiKey: required(config.JINA_API_KEY, 'JINA_API_KEY'),
+      model: config.JINA_EMBEDDING_MODEL,
       dimensions: config.EMBEDDING_DIMENSIONS,
       relevanceFloor: config.MIN_RELEVANCE,
     }),
