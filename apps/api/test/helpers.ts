@@ -85,3 +85,62 @@ export async function addVersion(
   );
   return r.rows[0]!.id;
 }
+
+// ---------------------------------------------------------------------------
+// App-level helpers
+// ---------------------------------------------------------------------------
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { createApp } from '../src/app.js';
+import { createSupabaseVerifier } from '../src/auth/jwt.js';
+import { extractiveGenerator, hashingEmbedder, localParser } from '../src/providers/local.js';
+import { localStorage } from '../src/providers/storage.js';
+import type { AppProviders } from '../src/providers/index.js';
+
+export function testProviders(overrides: Partial<AppProviders> = {}): AppProviders {
+  const storage = localStorage({
+    dir: mkdtempSync(path.join(tmpdir(), 'virallens-test-')),
+    publicBaseUrl: 'http://api.test',
+    secret: 'test-file-secret',
+  });
+  return {
+    mode: 'fake',
+    parser: localParser(),
+    embedder: hashingEmbedder(768),
+    generator: extractiveGenerator(),
+    storage,
+    localStorage: storage,
+    ...overrides,
+  };
+}
+
+export function testApp(pool: Pool, providers: AppProviders = testProviders(), extra: { maxUploadBytes?: number } = {}) {
+  return createApp({
+    pool,
+    providers,
+    verifier: createSupabaseVerifier({ supabaseUrl: SUPABASE_URL, hsSecret: JWT_SECRET }),
+    corsOrigin: 'http://localhost:3000',
+    chatRateLimit: 10_000,
+    uploadRateLimit: 10_000,
+    maxUploadBytes: extra.maxUploadBytes,
+    log: () => undefined,
+  });
+}
+
+/** Builds a real PDF: one entry per page, each a list of text lines. */
+export async function makePdf(pages: string[][]): Promise<Buffer> {
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  for (const lines of pages) {
+    const page = pdf.addPage([612, 792]);
+    lines.forEach((line, i) => page.drawText(line, { x: 50, y: 740 - i * 18, size: 11, font }));
+  }
+  return Buffer.from(await pdf.save());
+}
+
+export async function authedUser(pool: Pool) {
+  const user = await createUser(pool);
+  return { ...user, auth: `Bearer ${await signToken(user.id)}` };
+}

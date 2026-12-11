@@ -2,25 +2,19 @@ import { randomUUID } from 'node:crypto';
 import { exportJWK, generateKeyPair, SignJWT, createLocalJWKSet } from 'jose';
 import request from 'supertest';
 import { afterAll, describe, expect, it } from 'vitest';
-import { createApp } from '../src/app.js';
 import { createSupabaseVerifier } from '../src/auth/jwt.js';
-import { JWT_SECRET, SUPABASE_URL, signToken, testPool } from './helpers.js';
+import { SUPABASE_URL, signToken, testApp, testPool } from './helpers.js';
 
 const pool = testPool();
 afterAll(() => pool.end());
 
-const app = createApp({
-  pool,
-  verifier: createSupabaseVerifier({ supabaseUrl: SUPABASE_URL, hsSecret: JWT_SECRET }),
-  corsOrigin: 'http://localhost:3000',
-  log: () => undefined,
-});
+const app = testApp(pool);
 
 describe('auth middleware', () => {
   it('health check is public', async () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: 'ok', db: 'ok' });
+    expect(res.body).toEqual({ status: 'ok', db: 'ok', providers: 'fake' });
   });
 
   it('rejects requests without a bearer token', async () => {

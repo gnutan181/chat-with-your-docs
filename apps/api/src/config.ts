@@ -26,10 +26,17 @@ const EnvSchema = z
     PROVIDERS: z.enum(['real', 'fake']).default('real'),
     GEMINI_API_KEY: z.string().min(1).optional(),
     LLAMA_CLOUD_API_KEY: z.string().min(1).optional(),
+    LLAMA_CLOUD_BASE_URL: z.string().url().default('https://api.cloud.llamaindex.ai'),
     GEMINI_EMBEDDING_MODEL: z.string().default('gemini-embedding-001'),
     GEMINI_CHAT_MODEL: z.string().default('gemini-2.5-flash'),
     EMBEDDING_DIMENSIONS: z.coerce.number().int().default(768),
 
+    /** Minimum cosine similarity of the best hit before the LLM is even consulted. */
+    MIN_RELEVANCE: z.coerce.number().min(0).max(1).optional(),
+    MAX_PAGES: z.coerce.number().int().positive().default(500),
+    /** Public base URL of this API (local storage signed URLs). */
+    API_PUBLIC_URL: z.string().url().default('http://localhost:4000'),
+    LOCAL_STORAGE_DIR: z.string().default('.uploads'),
     MAX_UPLOAD_MB: z.coerce.number().positive().max(100).default(25),
     RUN_WORKERS: bool.default(true),
   })
