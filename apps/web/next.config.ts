@@ -15,7 +15,7 @@ const supabase = origin(process.env.NEXT_PUBLIC_SUPABASE_URL);
 // it could not exfiltrate data through image or script URLs.
 const csp = [
   `default-src 'self'`,
-  `connect-src 'self' ws: http://localhost:* https://*.supabase.co;`,
+  `connect-src 'self' ws: http://localhost:* https://*.supabase.co https://chat-with-your-docs-8sp6.onrender.com;`,
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   `style-src 'self' 'unsafe-inline'`,
   `img-src 'self' data: blob:`,
