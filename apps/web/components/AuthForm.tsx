@@ -26,7 +26,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
     try {
       const sb = supabase();
       if (mode === 'signup') {
-        const { data, error } = await sb.auth.signUp({ email, password });
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: window.location.origin },
+        });
         if (error) throw error;
         if (data.session) router.replace('/documents');
         else setNotice('Check your inbox to confirm your email, then sign in.');
