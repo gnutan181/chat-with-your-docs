@@ -9,7 +9,6 @@ import { currentUser, requireAuth } from './middleware/auth.js';
 import type { AppProviders } from './providers/index.js';
 import { conversationsRouter } from './routes/conversations.js';
 import { documentsRouter } from './routes/documents.js';
-import { localFilesRouter } from './routes/files.js';
 import { healthRouter } from './routes/health.js';
 
 export interface AppDeps {
@@ -18,9 +17,6 @@ export interface AppDeps {
   providers: AppProviders;
   corsOrigin: string;
   maxUploadBytes?: number;
-  /** Requests per minute per user; set high in tests. */
-  chatRateLimit?: number;
-  uploadRateLimit?: number;
   log?: (msg: string, err?: unknown) => void;
 }
 
@@ -52,8 +48,7 @@ export function createApp(deps: AppDeps) {
   );
   app.use(express.json({ limit: '100kb' }));
 
-  app.use(healthRouter(deps.pool, deps.providers.mode));
-  if (deps.providers.localStorage) app.use(localFilesRouter(deps.providers.localStorage, deps.corsOrigin));
+  app.use(healthRouter(deps.pool));
 
   const api = express.Router();
   api.use(requireAuth(deps.verifier));
@@ -66,14 +61,14 @@ export function createApp(deps: AppDeps) {
       pool: deps.pool,
       storage: deps.providers.storage,
       maxUploadBytes: deps.maxUploadBytes ?? 25 * 1024 * 1024,
-      uploadLimiter: perUserLimiter(deps.uploadRateLimit ?? 20, 10 * 60_000),
+      uploadLimiter: perUserLimiter(20, 10 * 60_000),
     }),
   );
   api.use(
     conversationsRouter({
       pool: deps.pool,
       providers: deps.providers,
-      chatLimiter: perUserLimiter(deps.chatRateLimit ?? 20, 60_000),
+      chatLimiter: perUserLimiter(20, 60_000),
       log: (msg, meta) => console.info(msg, meta),
     }),
   );

@@ -39,7 +39,7 @@ function main() {
       })
     : () => undefined;
   const server = app.listen(config.PORT, () => {
-    console.log(`api listening on :${config.PORT} (providers=${config.PROVIDERS}, workers=${config.RUN_WORKERS})`);
+    console.log(`api listening on :${config.PORT} (workers=${config.RUN_WORKERS})`);
   });
   const shutdown = () => {
     stopWorkers();

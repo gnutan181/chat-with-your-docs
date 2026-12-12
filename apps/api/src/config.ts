@@ -22,8 +22,6 @@ const EnvSchema = z
     SUPABASE_JWT_SECRET: z.string().min(1).optional(),
     STORAGE_BUCKET: z.string().default('documents'),
 
-    /** `real` calls Gemini/LlamaParse/Supabase Storage. `fake` is for local dev + tests only. */
-    PROVIDERS: z.enum(['real', 'fake']).default('real'),
     GEMINI_API_KEY: z.string().min(1).optional(),
     LLAMA_CLOUD_API_KEY: z.string().min(1).optional(),
     JINA_API_KEY: z.string().min(1).optional(),
@@ -35,22 +33,14 @@ const EnvSchema = z
     /** Minimum cosine similarity of the best hit before the LLM is even consulted. */
     MIN_RELEVANCE: z.coerce.number().min(0).max(1).optional(),
     MAX_PAGES: z.coerce.number().int().positive().default(500),
-    /** Public base URL of this API (local storage signed URLs). */
-    API_PUBLIC_URL: z.string().url().default('http://localhost:4000'),
-    LOCAL_STORAGE_DIR: z.string().default('.uploads'),
     MAX_UPLOAD_MB: z.coerce.number().positive().max(100).default(25),
     RUN_WORKERS: bool.default(true),
   })
   .superRefine((env, ctx) => {
-    if (env.PROVIDERS === 'real') {
-      for (const key of ['GEMINI_API_KEY', 'JINA_API_KEY', 'LLAMA_CLOUD_API_KEY', 'SUPABASE_SERVICE_ROLE_KEY'] as const) {
-        if (!env[key]) {
-          ctx.addIssue({ code: 'custom', path: [key], message: `${key} is required when PROVIDERS=real` });
-        }
+    for (const key of ['GEMINI_API_KEY', 'JINA_API_KEY', 'LLAMA_CLOUD_API_KEY', 'SUPABASE_SERVICE_ROLE_KEY'] as const) {
+      if (!env[key]) {
+        ctx.addIssue({ code: 'custom', path: [key], message: `${key} is required` });
       }
-    }
-    if (env.NODE_ENV === 'production' && env.PROVIDERS === 'fake') {
-      ctx.addIssue({ code: 'custom', path: ['PROVIDERS'], message: 'fake providers are not allowed in production' });
     }
   });
 

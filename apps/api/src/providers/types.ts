@@ -45,7 +45,6 @@ export interface Storage {
 }
 
 export interface Providers {
-  mode: 'real' | 'fake';
   parser: Parser;
   embedder: Embedder;
   generator: Generator;

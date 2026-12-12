@@ -2,8 +2,7 @@
  * Applies supabase/migrations/*.sql in order, once each, tracking them in the private
  * schema `virallens_meta` (not exposed by Supabase's REST API).
  *
- *   DATABASE_URL=... npx tsx scripts/migrate.ts                 # real Supabase project
- *   DATABASE_URL=... npx tsx scripts/migrate.ts --local-shim    # local Postgres only
+ *   DATABASE_URL=... npx tsx scripts/migrate.ts
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -15,19 +14,12 @@ if (!url) {
   console.error('DATABASE_URL is required');
   process.exit(1);
 }
-const withShim = process.argv.includes('--local-shim');
-if (withShim && /supabase\.(co|com)/.test(url)) {
-  console.error('Refusing to apply the local Supabase shim to a real Supabase database.');
-  process.exit(1);
-}
-
 const client = new pg.Client({
   connectionString: url,
   ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
 });
 await client.connect();
 try {
-  if (withShim) await client.query(readFileSync(`${root}scripts/sql/supabase-shim.sql`, 'utf8'));
   await client.query(`create schema if not exists virallens_meta;
     revoke all on schema virallens_meta from public;
     create table if not exists virallens_meta.migrations (name text primary key, applied_at timestamptz not null default now());`);

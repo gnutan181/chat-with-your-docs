@@ -111,12 +111,4 @@ export const api = {
 
   deleteConversation: (id: string) => request(`/api/conversations/${id}`, { method: 'DELETE' }, z.undefined()),
 
-  health: async (): Promise<{ providers: 'real' | 'fake' } | null> => {
-    try {
-      const res = await fetch(`${env.apiUrl}/health`);
-      return res.ok ? await res.json() : null;
-    } catch {
-      return null;
-    }
-  },
 };

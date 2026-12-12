@@ -2,8 +2,8 @@
 
 ## Product non-negotiables (from the brief's user quotes)
 1. **Wrong answer is worse than no answer.** Every answer sentence must cite retrieved
-   sources; uncited or invalidly-cited output becomes an explicit abstention. Never relax
-   citation validation to make a test pass.
+   sources; uncited or invalidly-cited output becomes an explicit abstention. Never weaken
+   citation validation to hide invalid output.
 2. **Privacy.** All request-scoped DB access goes through `withUser()` (role `authenticated`
    + JWT claims → Postgres RLS). `withService()` is only for workers and every query in it
    must filter by `owner_id`. Never add a table without `owner_id`, RLS ENABLE + FORCE and
